@@ -17,7 +17,7 @@ write and review Query Weaver code. It includes usage patterns and an API refere
 Install it for your coding agent with:
 
 ```sh
-npx skills add kikuchan/query-weaver
+$ npx skills add kikuchan/query-weaver
 ```
 
 ## Basic Usage
