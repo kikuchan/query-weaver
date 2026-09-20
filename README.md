@@ -8,6 +8,18 @@ Compose SQL statements safely by leveraging template string literals.
 $ npm install query-weaver
 ```
 
+## Agent Skill
+
+An [Agent Skills](https://agentskills.io/) skill is available in
+[`skills/query-weaver/SKILL.md`](skills/query-weaver/SKILL.md) to help coding agents
+write and review Query Weaver code. It includes usage patterns and an API reference.
+
+Install it for your coding agent with:
+
+```sh
+npx skills add kikuchan/query-weaver
+```
+
 ## Basic Usage
 
 ### As an SQL Builder
@@ -113,20 +125,24 @@ db.end();
 
 ### VALUES Builder
 
-`buildValues` / `sql.values`
+`buildValues`
 
 ```js
-sql.values([[1, 2, 3], ...]);            // => VALUES (1, 2, 3), (...), ...
-sql.values([{ a: 1, b: 2, c: 3 }, ...]); // => VALUES (1, 2, 3), (...), ...
+import { buildValues } from 'query-weaver';
+
+buildValues([[1, 2, 3], ...]);            // => VALUES ($1, $2, $3), (...), ...
+buildValues([{ a: 1, b: 2, c: 3 }, ...]); // => VALUES ($1, $2, $3), (...), ...
 ```
 
 ### Key Builder
 
-`buildKeys` / `sql.keys`
+`buildKeys`
 
 ```js
-sql.keys({ a: 1, b: 2, c: 3 });        // => (a, b, c)
-sql.keys([{ a: 1, b: 2, c: 3 }, ...]); // => (a, b, c)
+import { buildKeys } from 'query-weaver';
+
+buildKeys({ a: 1, b: 2, c: 3 });        // => (a, b, c)
+buildKeys([{ a: 1, b: 2, c: 3 }, ...]); // => (a, b, c)
 ```
 
 ### Raw Builder
@@ -142,23 +158,27 @@ console.log(JSON.stringify(sql`SELECT * FROM foobar WHERE ${raw("bar LIKE '%some
 
 ### INSERT Builder and Helper
 
-`buildInsert` / `sql.insert` builder, and `insert` helper
+`buildInsert` builder, and `insert` helper
 
 ```js
-sql.insert(tableName, { ...fieldValuePairs }); // => sql`INSERT INTO ...`
+import { buildInsert } from 'query-weaver';
+
+buildInsert(tableName, { ...fieldValuePairs }); // => sql`INSERT INTO ...`
 await db.insert(tableName, { ...fieldValuePairs });  // => db.query`INSERT INTO ...`
 
 // Bulk insert
-sql.insert(tableName, [{ ...fieldValuePairs }, ...]); // => sql`INSERT INTO ... VALUES (...), (...), ...`
+buildInsert(tableName, [{ ...fieldValuePairs }, ...]); // => sql`INSERT INTO ... VALUES (...), (...), ...`
 await db.insert(tableName, [{ ...fieldValuePairs }, ...]);  // => db.query`INSERT INTO ... VALUES (...), (...), ...`
 ```
 
 ### UPDATE Builder and Helper
 
-`buildUpdate` / `sql.update` builder, and `update` helper
+`buildUpdate` builder, and `update` helper
 
 ```js
-sql.update(tableName, { ...fieldValuePairs }, { ...whereCondition }); // => sql`UPDATE ...`
+import { buildUpdate } from 'query-weaver';
+
+buildUpdate(tableName, { ...fieldValuePairs }, { ...whereCondition }); // => sql`UPDATE ...`
 await db.update(tableName, { ...fieldValuePairs }, { ...whereCondition });  // => db.query`UPDATE ...`
 
 // Empty conditions throw for safety.
@@ -167,10 +187,12 @@ await db.update(tableName, { name: 'updated' }, { id: undefined });
 
 ### DELETE Builder and Helper
 
-`buildDelete` / `sql.delete` builder, and `delete` helper
+`buildDelete` builder, and `delete` helper
 
 ```js
-sql.delete(tableName, { ...whereCondition }); // => sql`DELETE FROM ...`
+import { buildDelete } from 'query-weaver';
+
+buildDelete(tableName, { ...whereCondition }); // => sql`DELETE FROM ...`
 await db.delete(tableName, { ...whereCondition });  // => db.query`DELETE FROM ...`
 
 // Empty conditions throw for safety.
