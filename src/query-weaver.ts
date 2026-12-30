@@ -371,6 +371,13 @@ export function raw(...args: unknown[]) {
   return new QueryFragments(args.map(makeRaw));
 }
 
+class JsonFragments extends QueryFragments {
+  override toString(opts?: QueryFragmentToStringOptions) {
+    // Only the complete JSON value belongs to the surrounding SQL context.
+    return super.toString(opts && { ...opts, contextHandler: undefined });
+  }
+}
+
 /**
  * JSON injector
  *
@@ -388,13 +395,13 @@ export function json(...args: [...json: unknown[]] | [texts: TemplateStringsArra
   if (isQueryTemplateStyle(args)) {
     const [texts, ...values] = args;
     fragments = [
-      new QueryFragments(sewTemplateTextsAndValues(texts.map(makeRaw), values.map(makeJsonValue)), {
+      new JsonFragments(sewTemplateTextsAndValues(texts.map(makeRaw), values.map(makeJsonValue)), {
         wrapperFn,
       }),
     ];
   } else {
     // normal function call
-    fragments = args.map((x) => new QueryFragments([makeJsonValue(x)], { wrapperFn }));
+    fragments = args.map((x) => new JsonFragments([makeJsonValue(x)], { wrapperFn }));
   }
 
   return new QueryFragments(fragments);

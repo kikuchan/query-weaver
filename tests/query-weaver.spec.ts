@@ -57,6 +57,37 @@ describe('sql tag basics', () => {
 });
 
 describe('json injector', () => {
+  it.each(["it's", 'a -- b', 'a /* b', 'a $$ b'])('keeps placeholders for JSON containing %s', (name) => {
+    const data = { name };
+    for (const fragment of [json(data), json`{"name":${name}}`]) {
+      const query = sql`SELECT ${fragment}::jsonb AS a, ${1}::int AS b`;
+      const payload = JSON.stringify(data);
+
+      expect(query.text).toBe('SELECT $1::jsonb AS a, $2::int AS b');
+      expect(query.values).toEqual([payload, 1]);
+      const literal = name === "it's" ? `E'{"name":"it''s"}'` : `'${payload}'`;
+      expect(query.embed).toBe(`SELECT ${literal}::jsonb AS a, '1'::int AS b`);
+    }
+  });
+
+  it('keeps nested JSON and literal template text in one parameter', () => {
+    const items = [{ notes: ['--', '/*', '$$'] }];
+    const data = { name: "it's", items };
+    for (const fragment of [json(data), json`{"name":"it's","items":${items}}`]) {
+      const query = sql`SELECT ${fragment}, ${2}`;
+      expect(query.text).toBe('SELECT $1, $2');
+      expect(query.values).toEqual([JSON.stringify(data), 2]);
+      expect(query.embed).toBe(`SELECT E'{"name":"it''s","items":[{"notes":["--","/*","$$"]}]}', '2'`);
+    }
+  });
+
+  it('respects surrounding SQL quotes and comments', () => {
+    const query = sql`SELECT '${json("it's")}' /* ${json`"*/"`} */, ${1}`;
+    expect(query.text).toBe("SELECT '' /*  */, $1");
+    expect(query.values).toEqual([1]);
+    expect(query.embed).toBe("SELECT '' /*  */, '1'");
+  });
+
   it('produces correct embedding and parameters', async () => {
     const id = 10;
     const obj = { b: 'string', c: [1, 2, 'X'], d: { e: null, f: undefined } };
